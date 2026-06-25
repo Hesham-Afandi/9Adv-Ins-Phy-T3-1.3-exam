@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌀 Grade 12 Advanced Physics - Wave Behavior</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        body.en-mode { font-family: 'Inter', sans-serif; }
+        .correct { background-color: #dcfce7 !important; border-color: #16a34a !important; }
+        .incorrect { background-color: #fee2e2 !important; border-color: #dc2626 !important; }
+        .formula { font-family: 'Times New Roman', serif; letter-spacing: 0.5px; direction: ltr; display: inline-block; font-style: italic; }
+        .timer-warning { color: #dc2626 !important; animation: pulse 1s infinite; }
+        @keyframes pulse { 50% { opacity: 0.7; } }
+        @media print { .no-print { display: none !important; } }
+        .success-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-weight: bold; font-size: 0.875rem; }
+        .grade-excellent { background: #dcfce7; color: #166534; }
+        .grade-good { background: #fef3c7; color: #92400e; }
+        .grade-pass { background: #dbeafe; color: #1e40af; }
+        .grade-fail { background: #fee2e2; color: #991b1b; }
+        .lang-switch {
+            position: fixed; top: 16px; left: 16px; z-index: 100;
+            background: white; padding: 6px; border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15); display: flex; gap: 4px;
+            border: 2px solid #059669;
+        }
+        [dir="ltr"] .lang-switch { left: auto; right: 16px; }
+        .lang-btn {
+            padding: 6px 14px; border-radius: 20px; cursor: pointer; font-weight: bold;
+            transition: all 0.3s; border: none; font-size: 0.875rem;
+            background: transparent; color: #6b7280;
+        }
+        .lang-btn.active { background: #059669; color: white; box-shadow: 0 2px 6px rgba(5,150,105,0.4); }
+        .lang-btn:hover:not(.active) { background: #ecfdf5; color: #059669; }
+        .shuffle-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 p-4 md:p-8 min-h-screen">
+
+    <div class="lang-switch no-print">
+        <button class="lang-btn active" onclick="setLanguage('ar')" id="btn-ar">عربي</button>
+        <button class="lang-btn" onclick="setLanguage('en')" id="btn-en">EN</button>
+    </div>
+
+    <div id="timer-container" class="max-w-4xl mx-auto mb-4 text-center no-print">
+        <div class="bg-white p-4 rounded-xl shadow-md inline-block border-2 border-emerald-100">
+            <span class="text-gray-600 ml-2" data-ar="⏱️ الوقت المتبقي:" data-en="⏱️ Time Remaining:">⏱️ الوقت المتبقي:</span>
+            <span id="timer" class="text-2xl font-bold text-emerald-600 font-mono">60:00</span>
+            <span class="shuffle-badge" data-ar="🔀 أسئلة عشوائية" data-en="🔀 Random Questions">🔀 أسئلة عشوائية</span>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto mb-6 flex flex-wrap gap-3 justify-center no-print">
+        <button onclick="toggleAnswers()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-lg font-medium transition shadow cursor-pointer" data-ar="👁️ إظهار / إخفاء الإجابات" data-en="👁️ Show / Hide Answers">👁️ إظهار / إخفاء الإجابات</button>
+        <button onclick="window.print()" class="bg-gray-800 hover:bg-gray-900 text-white px-5 py-2 rounded-lg font-medium transition shadow cursor-pointer" data-ar="🖨️ طباعة / PDF" data-en="🖨️ Print / PDF">🖨️ طباعة / PDF</button>
+        <button onclick="reshuffleExam()" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-5 py-2 rounded-lg font-medium transition shadow cursor-pointer" data-ar="🔀 إعادة خلط الأسئلة" data-en="🔀 Reshuffle Questions">🔀 إعادة خلط الأسئلة</button>
+    </div>
+
+    <header class="max-w-4xl mx-auto bg-white p-6 rounded-xl shadow-md mb-8 border-r-4 border-emerald-600">
+        <div class="text-center">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-900 mb-2" data-ar="🌀 فيزياء الصف الثاني عشر المتقدم" data-en="🌀 Grade 12 Advanced Physics">🌀 فيزياء الصف الثاني عشر المتقدم</h1>
+            <h2 class="text-lg text-emerald-600 font-semibold" data-ar="سلوك الموجات: الانعكاس، الانكسار، الحيود، والتداخل" data-en="Wave Behavior: Reflection, Refraction, Diffraction & Interference">سلوك الموجات: الانعكاس، الانكسار، الحيود، والتداخل</h2>
+            <p class="text-sm text-gray-600 mt-2" data-ar="الموجات الموقوفة، قانون سنيل، تجربة يونغ، ومبدأ هيجنز" data-en="Standing Waves, Snell's Law, Young's Experiment & Huygens' Principle">الموجات الموقوفة، قانون سنيل، تجربة يونغ، ومبدأ هيجنز</p>
+            <p class="text-xs text-orange-600 mt-2 font-semibold" data-ar="⚠️ ملاحظة: يتم خلط ترتيب الأسئلة والخيارات تلقائياً مع كل تحديث للصفحة" data-en="⚠️ Note: Questions and options are randomly shuffled on every page refresh">⚠️ ملاحظة: يتم خلط ترتيب الأسئلة والخيارات تلقائياً مع كل تحديث للصفحة</p>
+        </div>
+        <div class="mt-4 flex flex-wrap justify-center gap-4 text-sm text-gray-600">
+            <span><span data-ar="📅 التاريخ:" data-en="📅 Date:">📅 التاريخ:</span> <input type="text" class="border-b border-gray-400 bg-transparent w-28 text-center"></span>
+            <span><span data-ar="👤 الاسم:" data-en="👤 Name:">👤 الاسم:</span> <input type="text" id="studentName" class="border-b border-gray-400 bg-transparent w-32 text-center" placeholder="Enter name"></span>
+            <span><span data-ar="🏫 الشعبة:" data-en="🏫 Class:">🏫 الشعبة:</span> <input type="text" id="studentClass" class="border-b border-gray-400 bg-transparent w-28 text-center" placeholder="Class"></span>
+            <span><span data-ar="⏱️ المدة: 60 دقيقة" data-en="⏱️ Duration: 60 min">⏱️ المدة: 60 دقيقة</span></span>
+            <span><span data-ar="📊 المجموع: 100 درجة" data-en="📊 Total: 100 pts">📊 المجموع: 100 درجة</span></span>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto space-y-8" id="exam-content"></main>
+
+    <div class="text-center no-print pb-8 mt-8">
+        <button onclick="gradeExam()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-lg px-10 py-4 rounded-xl font-bold shadow-xl transition transform hover:scale-105 cursor-pointer" data-ar="📝 تسليم وتصحيح الامتحان" data-en="📝 Submit & Grade Exam">📝 تسليم وتصحيح الامتحان</button>
+    </div>
+
+    <div id="results-panel" class="max-w-4xl mx-auto mt-8 bg-white p-8 rounded-2xl shadow-2xl border-t-4 border-emerald-500 hidden no-print">
+        <h2 class="text-3xl font-bold text-gray-900 mb-6 text-center" data-ar="📊 نتائج الامتحان" data-en="📊 Exam Results">📊 نتائج الامتحان</h2>
+        <div class="grid md:grid-cols-3 gap-4 mb-6">
+            <div class="bg-blue-50 p-4 rounded-xl text-center"><p data-ar="اسم الطالب" data-en="Student Name">اسم الطالب</p><p id="res-name" class="font-bold text-xl text-emerald-700">-</p></div>
+            <div class="bg-purple-50 p-4 rounded-xl text-center"><p data-ar="التاريخ" data-en="Date">التاريخ</p><p id="res-date" class="font-bold text-xl text-purple-700">-</p></div>
+            <div class="bg-emerald-50 p-4 rounded-xl text-center"><p data-ar="المجموع" data-en="Score">المجموع</p><p id="res-total" class="font-bold text-3xl text-emerald-600">0 / 100</p></div>
+        </div>
+        <div class="text-center mb-6">
+            <span id="success-badge" class="success-badge grade-excellent">-</span>
+            <p id="success-percent" class="text-4xl font-bold text-emerald-600 mt-2">100%</p>
+            <p class="text-sm text-gray-500" data-ar="نسبة النجاح" data-en="Success Rate">نسبة النجاح</p>
+        </div>
+        <div class="bg-gray-50 p-6 rounded-xl mb-6">
+            <h3 class="font-bold text-lg mb-4 text-gray-800" data-ar="📈 تفصيل الأداء حسب القسم:" data-en="📈 Performance Breakdown:">📈 تفصيل الأداء حسب القسم:</h3>
+            <div class="space-y-3">
+                <div class="flex justify-between items-center"><span class="text-gray-700" data-ar="الانعكاس ومبدأ هيجنز" data-en="Reflection & Huygens' Principle">الانعكاس ومبدأ هيجنز</span><span id="sec1-score" class="font-bold text-emerald-600">0/4</span></div>
+                <div class="flex justify-between items-center"><span class="text-gray-700" data-ar="الانكسار وقانون سنيل" data-en="Refraction & Snell's Law">الانكسار وقانون سنيل</span><span id="sec2-score" class="font-bold text-emerald-600">0/4</span></div>
+                <div class="flex justify-between items-center"><span class="text-gray-700" data-ar="الحيود (Diffraction)" data-en="Diffraction">الحيود (Diffraction)</span><span id="sec3-score" class="font-bold text-emerald-600">0/4</span></div>
+                <div class="flex justify-between items-center"><span class="text-gray-700" data-ar="التداخل (Interference)" data-en="Interference">التداخل (Interference)</span><span id="sec4-score" class="font-bold text-emerald-600">0/4</span></div>
+                <div class="flex justify-between items-center"><span class="text-gray-700" data-ar="الموجات الموقوفة والتطبيقات" data-en="Standing Waves & Applications">الموجات الموقوفة والتطبيقات</span><span id="sec5-score" class="font-bold text-emerald-600">0/4</span></div>
+            </div>
+        </div>
+        <div class="text-center mb-6">
+            <button id="sendEmailBtn" onclick="sendResultsToEmail()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-lg px-8 py-3 rounded-xl font-bold shadow-xl transition transform hover:scale-105 cursor-pointer" data-ar="📧 إرسال النتائج للمعلم" data-en="📧 Send Results to Teacher">📧 إرسال النتائج للمعلم</button>
+            <p id="emailStatus" class="text-sm mt-2 text-center font-medium"></p>
+        </div>
+        <div class="flex gap-3 justify-center">
+            <button onclick="window.print()" class="bg-gray-700 text-white px-6 py-3 rounded-lg font-semibold" data-ar="🖨️ طباعة النتائج" data-en="🖨️ Print Results">🖨️ طباعة النتائج</button>
+        </div>
+    </div>
+
+    <footer class="max-w-4xl mx-auto mt-10 mb-8 text-center text-gray-500 text-sm no-print">
+        © <span data-ar="الفيزياء للصف 12 متقدم | سلوك الموجات" data-en="Grade 12 Advanced Physics | Wave Behavior">الفيزياء للصف 12 متقدم | سلوك الموجات</span> | Mr. Mohammed Hesham
+    </footer>
+
+<script>
+const originalExamData = {
+    sections: [
+        {
+            id: 'sec1',
+            title: { ar: '🔹 الجزء الأول: الانعكاس ومبدأ هيجنز', en: '🔹 Part 1: Reflection & Huygens\' Principle' },
+            questions: [
+                { q: { ar: 'قانون الانعكاس ينص على أن:', en: 'The law of reflection states that:' }, options: [{ ar: 'زاوية السقوط أكبر من زاوية الانعكاس', en: 'Angle of incidence is greater than angle of reflection' }, { ar: 'زاوية السقوط تساوي زاوية الانعكاس', en: 'Angle of incidence equals angle of reflection' }, { ar: 'زاوية السقوط أقل من زاوية الانعكاس', en: 'Angle of incidence is less than angle of reflection' }, { ar: 'لا توجد علاقة بينهما', en: 'There is no relationship between them' }], correct: 1, answer: { ar: 'θᵢ = θᵣ (زاوية السقوط = زاوية الانعكاس) مقاستين من العمود المقام', en: 'θᵢ = θᵣ (angle of incidence = angle of reflection), measured from the normal' } },
+                { q: { ar: 'مبدأ هيجنز (Huygens\' Principle) يقول:', en: 'Huygens\' Principle states:' }, options: [{ ar: 'كل نقطة على جبهة الموجة تعتبر مصدراً لموجات كروية ثانوية', en: 'Every point on a wave front acts as a source of secondary spherical wavelets' }, { ar: 'الضوء يتكون من جسيمات صغيرة فقط', en: 'Light consists only of small particles' }, { ar: 'الموجات لا يمكن أن تنحني حول العوائق', en: 'Waves cannot bend around obstacles' }, { ar: 'سرعة الموجة ثابتة في جميع الأوساط', en: 'Wave speed is constant in all media' }], correct: 0, answer: { ar: 'مبدأ هيجنز يفسر الانعكاس والانكسار والحيود من خلال الموجات الثانوية', en: 'Huygens\' principle explains reflection, refraction, and diffraction through secondary wavelets' } },
+                { q: { ar: 'عند انعكاس موجة من سطح ثابت (مثل حبل مربوط بجدار)، ماذا يحدث للطور؟', en: 'When a wave reflects from a fixed boundary (like a rope tied to a wall), what happens to its phase?' }, options: [{ ar: 'يبقى الطور كما هو', en: 'Phase remains the same' }, { ar: 'ينعكس الطور (انقلاب 180°)', en: 'Phase is inverted (180° flip)' }, { ar: 'يتضاعف الطور', en: 'Phase doubles' }, { ar: 'يصبح صفراً', en: 'Becomes zero' }], correct: 1, answer: { ar: 'الحدود الثابتة تسبب انقلاب الطور (Crest → Trough)، بينما الحدود الحرة تحافظ على الطور', en: 'Fixed boundaries cause phase inversion (Crest → Trough), while free boundaries preserve phase' } },
+                { q: { ar: 'عند انعكاس موجة من حد حر (Free End):', en: 'When a wave reflects from a free end:' }, options: [{ ar: 'تنقلب الموجة (انقلاب الطور)', en: 'The wave is inverted (phase flip)' }, { ar: 'تنعكس الموجة بنفس الطور دون انقلاب', en: 'The wave reflects with the same phase, no inversion' }, { ar: 'تختفي الموجة', en: 'The wave disappears' }, { ar: 'تتضاعف سعتها', en: 'Its amplitude doubles' }], correct: 1, answer: { ar: 'الحد الحر: لا يوجد انقلاب طور، القمة تنعكس كقمة', en: 'Free end: no phase inversion, a crest reflects as a crest' } }
+            ]
+        },
+        {
+            id: 'sec2',
+            title: { ar: '🔹 الجزء الثاني: الانكسار وقانون سنيل', en: '🔹 Part 2: Refraction & Snell\'s Law' },
+            questions: [
+                { q: { ar: 'الانكسار (Refraction) يحدث عندما:', en: 'Refraction occurs when:' }, options: [{ ar: 'ترتد الموجة من السطح', en: 'The wave bounces off the surface' }, { ar: 'تمر الموجة من وسط إلى آخر مختلف الكثافة فتنحني', en: 'A wave passes from one medium to another of different density and bends' }, { ar: 'تنتشر الموجة حول العوائق', en: 'The wave spreads around obstacles' }, { ar: 'تتداخل موجتان معاً', en: 'Two waves interfere together' }], correct: 1, answer: { ar: 'الانكسار: انحناء الموجة عند تغير سرعتها نتيجة انتقالها بين وسطين مختلفين', en: 'Refraction: bending of wave when its speed changes due to moving between two different media' } },
+                { q: { ar: 'قانون سنيل للانكسار هو:', en: 'Snell\'s Law for refraction is:' }, options: [{ ar: '<span class="math">n₁ + n₂ = sin θ₁ + sin θ₂</span>', en: '<span class="math">n₁ + n₂ = sin θ₁ + sin θ₂</span>' }, { ar: '<span class="math">n₁ · sin θ₁ = n₂ · sin θ₂</span>', en: '<span class="math">n₁ · sin θ₁ = n₂ · sin θ₂</span>' }, { ar: '<span class="math">n₁ / n₂ = θ₁ / θ₂</span>', en: '<span class="math">n₁ / n₂ = θ₁ / θ₂</span>' }, { ar: '<span class="math">n₁ × n₂ = θ₁ × θ₂</span>', en: '<span class="math">n₁ × n₂ = θ₁ × θ₂</span>' }], correct: 1, answer: { ar: 'n₁ sin θ₁ = n₂ sin θ₂ (حيث n معامل الانكسار، θ الزاوية مع العمود المقام)', en: 'n₁ sin θ₁ = n₂ sin θ₂ (where n is refractive index, θ is angle with normal)' } },
+                { q: { ar: 'معامل الانكسار (n) للوسط يُعرَّف بـ:', en: 'The refractive index (n) of a medium is defined as:' }, options: [{ ar: '<span class="math">n = v/c</span>', en: '<span class="math">n = v/c</span>' }, { ar: '<span class="math">n = c/v</span>', en: '<span class="math">n = c/v</span>' }, { ar: '<span class="math">n = c × v</span>', en: '<span class="math">n = c × v</span>' }, { ar: '<span class="math">n = c + v</span>', en: '<span class="math">n = c + v</span>' }], correct: 1, answer: { ar: 'n = c/v (سرعة الضوء في الفراغ / سرعة الضوء في الوسط). n دائماً ≥ 1', en: 'n = c/v (speed of light in vacuum / speed in medium). n is always ≥ 1' } },
+                { q: { ar: 'عند انتقال الضوء من وسط أقل كثافة (n₁ صغير) إلى وسط أعلى كثافة (n₂ كبير):', en: 'When light passes from a less dense medium (small n₁) to a denser medium (large n₂):' }, options: [{ ar: 'ينحني مبتعداً عن العمود المقام', en: 'Bends away from the normal' }, { ar: 'ينحني مقترباً من العمود المقام', en: 'Bends toward the normal' }, { ar: 'لا ينحني إطلاقاً', en: 'Does not bend at all' }, { ar: 'ينعكس كلياً', en: 'Totally reflects' }], correct: 1, answer: { ar: 'من وسط خفيف إلى كثيف: السرعة تقل → ينحني مقترباً من العمود (θ₂ < θ₁)', en: 'From light to dense medium: speed decreases → bends toward normal (θ₂ < θ₁)' } }
+            ]
+        },
+        {
+            id: 'sec3',
+            title: { ar: '🔹 الجزء الثالث: الحيود (Diffraction)', en: '🔹 Part 3: Diffraction' },
+            questions: [
+                { q: { ar: 'الحيود (Diffraction) هو:', en: 'Diffraction is:' }, options: [{ ar: 'انعكاس الموجات من سطح مصقول', en: 'Reflection of waves from a polished surface' }, { ar: 'انحناء الموجات حول حواف العوائق أو عبر الفتحات الضيقة', en: 'Bending of waves around obstacle edges or through narrow openings' }, { ar: 'تداخل موجتين لتكوين موجة أكبر', en: 'Interference of two waves to form a larger wave' }, { ar: 'تغير تردد الموجة', en: 'Change in wave frequency' }], correct: 1, answer: { ar: 'الحيود: خاصية موجية بحتة تثبت أن الضوء موجة (لا يمكن تفسيرها بالجسيمات)', en: 'Diffraction: a purely wave property proving light is a wave (cannot be explained by particles)' } },
+                { q: { ar: 'يكون الحيود في أقصاه عندما:', en: 'Diffraction is maximum when:' }, options: [{ ar: 'عرض الفتحة أكبر بكثير من الطول الموجي', en: 'Slit width is much larger than wavelength' }, { ar: 'عرض الفتحة مقارب أو مساوٍ للطول الموجي', en: 'Slit width is comparable to or equal to wavelength' }, { ar: 'عرض الفتحة أصغر بكثير من الطول الموجي', en: 'Slit width is much smaller than wavelength' }, { ar: 'الفتحة مغلقة تماماً', en: 'The slit is completely closed' }], correct: 1, answer: { ar: 'أقصى حيود يحدث عندما يكون عرض الفتحة ≈ الطول الموجي (a ≈ λ)', en: 'Maximum diffraction occurs when slit width ≈ wavelength (a ≈ λ)' } },
+                { q: { ar: 'في حيود الشق الواحد (Single Slit)، العرض المركزي (Central Maximum):', en: 'In single-slit diffraction, the Central Maximum:' }, options: [{ ar: 'هو الأضيق والأخفت', en: 'Is the narrowest and dimmest' }, { ar: 'هو الأعرض والأكثر سطوعاً (ضعف عرض الأهداب الأخرى)', en: 'Is the widest and brightest (twice the width of other fringes)' }, { ar: 'له نفس عرض الأهداب الأخرى', en: 'Has the same width as other fringes' }, { ar: 'غير موجود', en: 'Does not exist' }], correct: 1, answer: { ar: 'العرض المركزي عرضه = 2λL/a، بينما الأهداب الأخرى عرضها = λL/a', en: 'Central maximum width = 2λL/a, while other fringes have width = λL/a' } },
+                { q: { ar: 'شرط الهدب المظلم (Minimum) في حيود الشق الواحد:', en: 'The condition for a dark fringe (Minimum) in single-slit diffraction:' }, options: [{ ar: '<span class="math">a sin θ = (n + ½)λ</span>', en: '<span class="math">a sin θ = (n + ½)λ</span>' }, { ar: '<span class="math">a sin θ = nλ</span> (حيث n = 1, 2, 3, ...)', en: '<span class="math">a sin θ = nλ</span> (where n = 1, 2, 3, ...)' }, { ar: '<span class="math">a sin θ = λ/2</span>', en: '<span class="math">a sin θ = λ/2</span>' }, { ar: '<span class="math">a cos θ = nλ</span>', en: '<span class="math">a cos θ = nλ</span>' }], correct: 1, answer: { ar: 'a sin θ = nλ (n ≠ 0) يعطي مواقع الهدب المظلمة في حيود الشق الواحد', en: 'a sin θ = nλ (n ≠ 0) gives the positions of dark fringes in single-slit diffraction' } }
+            ]
+        },
+        {
+            id: 'sec4',
+            title: { ar: '🔹 الجزء الرابع: التداخل (Interference)', en: '🔹 Part 4: Interference' },
+            questions: [
+                { q: { ar: 'التداخل البنَّاء (Constructive Interference) يحدث عندما:', en: 'Constructive Interference occurs when:' }, options: [{ ar: 'تلتقي قمة مع قاع', en: 'A crest meets a trough' }, { ar: 'تلتقي قمة مع قمة (أو قاع مع قاع)', en: 'A crest meets a crest (or trough meets trough)' }, { ar: 'تكون الموجتان متعاكستي الطور تماماً', en: 'The two waves are completely out of phase' }, { ar: 'فرق المسار = (n + ½)λ', en: 'Path difference = (n + ½)λ' }], correct: 1, answer: { ar: 'التداخل البنَّاء: الموجتان في نفس الطور → السعة الناتجة = مجموع السعتين', en: 'Constructive: waves in same phase → resultant amplitude = sum of amplitudes' } },
+                { q: { ar: 'التداخل الهدَّام (Destructive Interference) يحدث عندما:', en: 'Destructive Interference occurs when:' }, options: [{ ar: 'فرق المسار = <span class="math">nλ</span>', en: 'Path difference = <span class="math">nλ</span>' }, { ar: 'فرق المسار = <span class="math">(n + ½)λ</span>', en: 'Path difference = <span class="math">(n + ½)λ</span>' }, { ar: 'الموجتان لهما نفس السعة دائماً', en: 'Waves always have the same amplitude' }, { ar: 'التردد مختلف تماماً', en: 'Frequencies are completely different' }], correct: 1, answer: { ar: 'التداخل الهدَّام: فرق الطور = 180° → فرق المسار = (n + ½)λ → إلغاء جزئي أو كلي', en: 'Destructive: phase difference = 180° → path difference = (n + ½)λ → partial or total cancellation' } },
+                { q: { ar: 'في تجربة يونغ (Young\'s Double Slit)، الهدب المضيء يقع عند:', en: 'In Young\'s Double Slit experiment, bright fringes are located at:' }, options: [{ ar: '<span class="math">d sin θ = (n + ½)λ</span>', en: '<span class="math">d sin θ = (n + ½)λ</span>' }, { ar: '<span class="math">d sin θ = nλ</span> (حيث n = 0, 1, 2, ...)', en: '<span class="math">d sin θ = nλ</span> (where n = 0, 1, 2, ...)' }, { ar: '<span class="math">d sin θ = n²λ</span>', en: '<span class="math">d sin θ = n²λ</span>' }, { ar: '<span class="math">d cos θ = nλ</span>', en: '<span class="math">d cos θ = nλ</span>' }], correct: 1, answer: { ar: 'd sin θ = nλ للهدب المضيئة (n=0 الهدب المركزي، n=1, 2 الهدب الجانبية)', en: 'd sin θ = nλ for bright fringes (n=0 central, n=1, 2 side fringes)' } },
+                { q: { ar: 'المسافة بين الهدب المتتالية في تجربة يونغ:', en: 'The distance between successive fringes in Young\'s experiment:' }, options: [{ ar: '<span class="math">Δy = d·L/λ</span>', en: '<span class="math">Δy = d·L/λ</span>' }, { ar: '<span class="math">Δy = λ·L/d</span>', en: '<span class="math">Δy = λ·L/d</span>' }, { ar: '<span class="math">Δy = λ·d/L</span>', en: '<span class="math">Δy = λ·d/L</span>' }, { ar: '<span class="math">Δy = L/(λ·d)</span>', en: '<span class="math">Δy = L/(λ·d)</span>' }], correct: 1, answer: { ar: 'Δy = λL/d (حيث L = المسافة للشاشة، d = المسافة بين الشقين)', en: 'Δy = λL/d (where L = distance to screen, d = distance between slits)' } }
+            ]
+        },
+        {
+            id: 'sec5',
+            title: { ar: '🔹 الجزء الخامس: الموجات الموقوفة والتطبيقات', en: '🔹 Part 5: Standing Waves & Applications' },
+            questions: [
+                { q: { ar: 'الموجة الموقوفة (Standing Wave) تتكون من:', en: 'A Standing Wave is formed by:' }, options: [{ ar: 'موجة واحدة فقط', en: 'Only one wave' }, { ar: 'تداخل موجتين متطابقتين تسيران في اتجاهين متعاكسين', en: 'Interference of two identical waves traveling in opposite directions' }, { ar: 'موجتين بترددين مختلفين تماماً', en: 'Two waves with completely different frequencies' }, { ar: 'موجات طولية فقط', en: 'Longitudinal waves only' }], correct: 1, answer: { ar: 'الموجة الموقوفة: ناتج تداخل موجة ساقطة وموجة منعكسة لهما نفس التردد والسعة', en: 'Standing wave: result of interference between incident and reflected waves of same frequency and amplitude' } },
+                { q: { ar: 'العُقَد (Nodes) في الموجة الموقوفة هي:', en: 'The Nodes in a standing wave are:' }, options: [{ ar: 'نقاط ذات أقصى إزاحة', en: 'Points of maximum displacement' }, { ar: 'نقاط ذات إزاحة صفرية (لا تتحرك)', en: 'Points of zero displacement (no motion)' }, { ar: 'نقاط تتحرك بسرعة قصوى', en: 'Points moving at maximum speed' }, { ar: 'نهايات الموجة فقط', en: 'Wave ends only' }], correct: 1, answer: { ar: 'العُقَد: نقاط ثابتة تماماً (إزاحة = صفر)، تتكون من تداخل هدَّام تام', en: 'Nodes: completely stationary points (displacement = 0), formed by total destructive interference' } },
+                { q: { ar: 'المسافة بين عقدتين متتاليتين في الموجة الموقوفة تساوي:', en: 'The distance between two consecutive nodes in a standing wave equals:' }, options: [{ ar: '<span class="math">λ</span>', en: '<span class="math">λ</span>' }, { ar: '<span class="math">λ/2</span>', en: '<span class="math">λ/2</span>' }, { ar: '<span class="math">λ/4</span>', en: '<span class="math">λ/4</span>' }, { ar: '<span class="math">2λ</span>', en: '<span class="math">2λ</span>' }], correct: 1, answer: { ar: 'المسافة بين عقدتين = λ/2 (نصف طول موجي)، وبين عقدة وبطن = λ/4', en: 'Distance between two nodes = λ/2 (half wavelength), between node and antinode = λ/4' } },
+                { q: { ar: 'في وتر مشدود طوله L مثبت من الطرفين، الطول الموجي للنغمة الأساسية (الهارموني الأول):', en: 'In a stretched string of length L fixed at both ends, the wavelength of the fundamental (first harmonic):' }, options: [{ ar: '<span class="math">λ₁ = L</span>', en: '<span class="math">λ₁ = L</span>' }, { ar: '<span class="math">λ₁ = 2L</span>', en: '<span class="math">λ₁ = 2L</span>' }, { ar: '<span class="math">λ₁ = L/2</span>', en: '<span class="math">λ₁ = L/2</span>' }, { ar: '<span class="math">λ₁ = 4L</span>', en: '<span class="math">λ₁ = 4L</span>' }], correct: 1, answer: { ar: 'في وتر مثبت الطرفين: عقدة عند كل طرف → λ₁ = 2L، وتردده f₁ = v/2L', en: 'String fixed at both ends: node at each end → λ₁ = 2L, frequency f₁ = v/2L' } }
+            ]
+        }
+    ]
+};
+
+function shuffleArray(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+let examData;
+let correctAnswersMap = {};
+
+function prepareShuffledExam() {
+    examData = JSON.parse(JSON.stringify(originalExamData));
+    correctAnswersMap = {};
+    let globalIdx = 1;
+    examData.sections.forEach((section) => {
+        section.questions = shuffleArray(section.questions);
+        section.questions.forEach((q) => {
+            const optionsWithCorrect = q.options.map((opt, idx) => ({
+                option: opt,
+                isCorrect: idx === q.correct
+            }));
+            const shuffledOptions = shuffleArray(optionsWithCorrect);
+            q.options = shuffledOptions.map(o => o.option);
+            const newCorrectIndex = shuffledOptions.findIndex(o => o.isCorrect);
+            q.correct = newCorrectIndex;
+            correctAnswersMap[globalIdx] = String.fromCharCode(97 + newCorrectIndex);
+            globalIdx++;
+        });
+    });
+    console.log('✅ تم خلط الأسئلة والخيارات بنجاح');
+}
+
+function reshuffleExam() {
+    prepareShuffledExam();
+    renderExam();
+    document.querySelectorAll('input[type="radio"]:checked').forEach(r => r.checked = false);
+    document.getElementById('results-panel').classList.add('hidden');
+    document.querySelectorAll('.correct, .incorrect').forEach(el => {
+        el.classList.remove('correct', 'incorrect');
+    });
+    alert(currentLang === 'ar' ? '🔀 تم إعادة خلط الأسئلة والخيارات بنجاح!' : '🔀 Questions and options have been reshuffled successfully!');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+let currentLang = 'ar';
+let timeRemaining = 3600;
+let timerInterval;
+
+function setLanguage(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.body.classList.toggle('en-mode', lang === 'en');
+    document.querySelectorAll('[data-ar][data-en]').forEach(el => {
+        el.textContent = el.getAttribute(`data-${lang}`);
+    });
+    renderExam();
+}
+
+function renderExam() {
+    const container = document.getElementById('exam-content');
+    const labels = {
+        ar: { option: ['أ', 'ب', 'ج', 'د'], answer: '✅ الإجابة:' },
+        en: { option: ['A', 'B', 'C', 'D'], answer: '✅ Answer:' }
+    };
+    const lbl = labels[currentLang];
+    const isRTL = currentLang === 'ar';
+    let html = '';
+    let globalIdx = 1;
+    examData.sections.forEach((section) => {
+        html += `<section class="bg-white p-6 rounded-xl shadow-lg">
+            <h2 class="text-xl font-bold mb-4 text-emerald-700">${section.title[currentLang]}</h2>
+            <ol class="space-y-4 text-sm">`;
+        section.questions.forEach((q) => {
+            const borderSide = isRTL ? 'border-r-4 pr-4' : 'border-l-4 pl-4';
+            html += `<li class="${borderSide} border-emerald-500 py-2" id="q-${globalIdx}">
+                <strong>${globalIdx}.</strong> ${q.q[currentLang]}<br>`;
+            q.options.forEach((opt, oIdx) => {
+                const radioSide = isRTL ? 'mr-4 ml-2' : 'ml-4 mr-2';
+                html += `<label class="cursor-pointer block mt-1 ${isRTL ? 'mr-4' : 'ml-4'}">
+                    <input type="radio" name="q${globalIdx}" value="${String.fromCharCode(97 + oIdx)}" class="${radioSide}">
+                    ${lbl.option[oIdx]}) ${opt[currentLang]}
+                </label>`;
+            });
+            html += `<div class="answer-box text-green-700 mt-2 font-medium hidden">
+                ${lbl.answer} ${lbl.option[q.correct]}) ${q.options[q.correct][currentLang]} — ${q.answer[currentLang]}
+            </div></li>`;
+            globalIdx++;
+        });
+        html += `</ol></section>`;
+    });
+    container.innerHTML = html;
+}
+
+function startTimer() {
+    document.getElementById('timer-container').style.display = 'block';
+    timerInterval = setInterval(() => {
+        timeRemaining--;
+        const minutes = Math.floor(timeRemaining / 60);
+        const seconds = timeRemaining % 60;
+        const timerEl = document.getElementById('timer');
+        timerEl.textContent = `${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+        if (timeRemaining <= 300) timerEl.classList.add('timer-warning');
+        if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            alert(currentLang === 'ar' ? "انتهى الوقت! سيتم تسليم الامتحان تلقائياً." : "Time's up!");
+            gradeExam();
+        }
+    }, 1000);
+}
+
+function toggleAnswers() {
+    document.querySelectorAll('.answer-box').forEach(el => el.classList.toggle('hidden'));
+}
+
+function gradeExam() {
+    let correctCount = 0;
+    let sec1=0, sec2=0, sec3=0, sec4=0, sec5=0;
+    for (let i = 1; i <= 20; i++) {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        const li = document.getElementById(`q-${i}`);
+        const correctAnswer = correctAnswersMap[i];
+        const isCorrect = selected && selected.value === correctAnswer;
+        if (isCorrect) {
+            correctCount++;
+            li.classList.add('correct');
+            li.classList.remove('incorrect');
+            if (i <= 4) sec1++;
+            else if (i <= 8) sec2++;
+            else if (i <= 12) sec3++;
+            else if (i <= 16) sec4++;
+            else sec5++;
+        } else {
+            li.classList.add('incorrect');
+            li.classList.remove('correct');
+        }
+    }
+    const score = (correctCount / 20) * 100;
+    const successRate = Math.round(score);
+    document.getElementById('res-total').textContent = `${Math.round(score)} / 100`;
+    document.getElementById('res-name').textContent = document.getElementById('studentName').value || (currentLang === 'ar' ? 'طالب' : 'Student');
+    document.getElementById('res-date').textContent = new Date().toLocaleDateString(currentLang === 'ar' ? 'ar-AE' : 'en-US');
+    document.getElementById('sec1-score').textContent = `${sec1}/4`;
+    document.getElementById('sec2-score').textContent = `${sec2}/4`;
+    document.getElementById('sec3-score').textContent = `${sec3}/4`;
+    document.getElementById('sec4-score').textContent = `${sec4}/4`;
+    document.getElementById('sec5-score').textContent = `${sec5}/4`;
+    const badge = document.getElementById('success-badge');
+    document.getElementById('success-percent').textContent = `${successRate}%`;
+    if (currentLang === 'ar') {
+        if (successRate >= 90) { badge.textContent = 'ممتاز'; badge.className = 'success-badge grade-excellent'; }
+        else if (successRate >= 75) { badge.textContent = 'جيد جداً'; badge.className = 'success-badge grade-good'; }
+        else if (successRate >= 50) { badge.textContent = 'جيد'; badge.className = 'success-badge grade-pass'; }
+        else { badge.textContent = 'يحتاج تحسين'; badge.className = 'success-badge grade-fail'; }
+    } else {
+        if (successRate >= 90) { badge.textContent = 'Excellent'; badge.className = 'success-badge grade-excellent'; }
+        else if (successRate >= 75) { badge.textContent = 'Very Good'; badge.className = 'success-badge grade-good'; }
+        else if (successRate >= 50) { badge.textContent = 'Good'; badge.className = 'success-badge grade-pass'; }
+        else { badge.textContent = 'Needs Improvement'; badge.className = 'success-badge grade-fail'; }
+    }
+    document.getElementById('results-panel').classList.remove('hidden');
+    document.getElementById('results-panel').scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('sendEmailBtn').classList.remove('hidden');
+}
+
+function sendResultsToEmail() {
+    const btn = document.getElementById('sendEmailBtn');
+    const status = document.getElementById('emailStatus');
+    btn.disabled = true;
+    btn.textContent = currentLang === 'ar' ? '⏳ جاري الإرسال...' : '⏳ Sending...';
+    const name = document.getElementById('studentName').value || 'N/A';
+    const studentClass = document.getElementById('studentClass').value || 'N/A';
+    const date = document.querySelector('input[type="text"]').value || new Date().toLocaleDateString();
+    const score = document.getElementById('res-total').textContent;
+    const successRate = document.getElementById('success-percent').textContent;
+    const badge = document.getElementById('success-badge').textContent;
+    const sectionNames = {
+        ar: ['الانعكاس وهيجنز', 'الانكسار وسنيل', 'الحيود', 'التداخل', 'الموجات الموقوفة'],
+        en: ['Reflection & Huygens', 'Refraction & Snell', 'Diffraction', 'Interference', 'Standing Waves']
+    };
+    const currentSectionNames = sectionNames[currentLang];
+    let answersHTML = `<div style="font-family: 'Segoe UI', Tahoma, Arial, sans-serif; direction: ${currentLang === 'ar' ? 'rtl' : 'ltr'};">
+        <div style="background: linear-gradient(135deg, #059669, #0d9488); color: white; padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
+            <h2 style="margin: 0; font-size: 22px;">🌀 ${currentLang === 'ar' ? 'نتيجة امتحان سلوك الموجات' : 'Wave Behavior Exam Result'}</h2>
+            <p style="margin: 5px 0 0 0; opacity: 0.9;">${currentLang === 'ar' ? 'الصف الثاني عشر المتقدم' : 'Grade 12 Advanced'}</p>
+            <p style="margin: 5px 0 0 0; font-size: 12px; opacity: 0.8;">🔀 ${currentLang === 'ar' ? 'تم خلط الأسئلة تلقائياً' : 'Questions were randomly shuffled'}</p>
+        </div>
+        <div style="background: #ecfdf5; padding: 15px; border: 1px solid #a7f3d0;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr><td style="padding: 8px; font-weight: bold; color: #047857;">${currentLang === 'ar' ? '👤 الاسم:' : '👤 Name:'}</td><td style="padding: 8px;">${name}</td>
+                <td style="padding: 8px; font-weight: bold; color: #047857;">${currentLang === 'ar' ? '🏫 الشعبة:' : '🏫 Class:'}</td><td style="padding: 8px;">${studentClass}</td></tr>
+                <tr><td style="padding: 8px; font-weight: bold; color: #047857;">${currentLang === 'ar' ? '📅 التاريخ:' : '📅 Date:'}</td><td style="padding: 8px;">${date}</td>
+                <td style="padding: 8px; font-weight: bold; color: #047857;">${currentLang === 'ar' ? '🏆 التقدير:' : '🏆 Grade:'}</td><td style="padding: 8px;">${badge}</td></tr>
+            </table>
+        </div>
+        <div style="background: white; padding: 20px; text-align: center; border-bottom: 2px solid #e5e7eb;">
+            <div style="display: inline-block; margin: 0 15px;"><div style="font-size: 32px; font-weight: bold; color: #059669;">${score}</div><div style="color: #6b7280; font-size: 13px;">${currentLang === 'ar' ? 'الدرجة الكلية' : 'Total Score'}</div></div>
+            <div style="display: inline-block; margin: 0 15px;"><div style="font-size: 32px; font-weight: bold; color: #059669;">${successRate}%</div><div style="color: #6b7280; font-size: 13px;">${currentLang === 'ar' ? 'نسبة النجاح' : 'Success Rate'}</div></div>
+        </div>
+        <h3 style="background: #f3f4f6; padding: 12px; margin: 0; color: #1f2937; border-bottom: 2px solid #d1d5db;">📝 ${currentLang === 'ar' ? 'تفاصيل الإجابات' : 'Answer Details'}</h3>
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+            <thead><tr style="background: #059669; color: white;">
+                <th style="padding: 10px; border: 1px solid #047857; width: 8%;">#</th>
+                <th style="padding: 10px; border: 1px solid #047857; width: 32%;">${currentLang === 'ar' ? 'القسم' : 'Section'}</th>
+                <th style="padding: 10px; border: 1px solid #047857; width: 15%;">${currentLang === 'ar' ? 'الإجابة' : 'Answer'}</th>
+                <th style="padding: 10px; border: 1px solid #047857; width: 15%;">${currentLang === 'ar' ? 'الصحيحة' : 'Correct'}</th>
+                <th style="padding: 10px; border: 1px solid #047857; width: 15%;">${currentLang === 'ar' ? 'النتيجة' : 'Status'}</th>
+            </tr></thead><tbody>`;
+    let sectionScores = [0, 0, 0, 0, 0];
+    let sectionTotals = [4, 4, 4, 4, 4];
+    for (let i = 1; i <= 20; i++) {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        const selectedValue = selected ? selected.value : '-';
+        const correctValue = correctAnswersMap[i];
+        const isCorrect = selectedValue === correctValue;
+        const sectionIndex = Math.floor((i - 1) / 4);
+        if (isCorrect) sectionScores[sectionIndex]++;
+        const rowBg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
+        const statusBg = isCorrect ? '#dcfce7' : '#fee2e2';
+        const statusColor = isCorrect ? '#166534' : '#991b1b';
+        const statusIcon = isCorrect ? '✅' : '❌';
+        const statusText = isCorrect ? (currentLang === 'ar' ? 'صحيح' : 'Correct') : (currentLang === 'ar' ? 'خطأ' : 'Wrong');
+        answersHTML += `<tr style="background: ${rowBg};">
+            <td style="padding: 8px; border: 1px solid #e5e7eb; text-align: center; font-weight: bold;">${i}</td>
+            <td style="padding: 8px; border: 1px solid #e5e7eb;">${currentSectionNames[sectionIndex]}</td>
+            <td style="padding: 8px; border: 1px solid #e5e7eb; text-align: center; font-weight: bold;">${selectedValue.toUpperCase()}</td>
+            <td style="padding: 8px; border: 1px solid #e5e7eb; text-align: center; font-weight: bold; color: #059669;">${correctValue.toUpperCase()}</td>
+            <td style="padding: 8px; border: 1px solid #e5e7eb; text-align: center; background: ${statusBg}; color: ${statusColor}; font-weight: bold;">${statusIcon} ${statusText}</td>
+        </tr>`;
+    }
+    answersHTML += `</tbody></table>
+        <h3 style="background: #f3f4f6; padding: 12px; margin: 0; color: #1f2937; border-bottom: 2px solid #d1d5db; border-top: 3px solid #059669;">📊 ${currentLang === 'ar' ? 'تفصيل الأداء' : 'Performance Breakdown'}</h3>
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+            <thead><tr style="background: #0d9488; color: white;">
+                <th style="padding: 10px; border: 1px solid #0f766e;">${currentLang === 'ar' ? 'القسم' : 'Section'}</th>
+                <th style="padding: 10px; border: 1px solid #0f766e; width: 20%;">${currentLang === 'ar' ? 'النتيجة' : 'Score'}</th>
+                <th style="padding: 10px; border: 1px solid #0f766e; width: 20%;">${currentLang === 'ar' ? 'النسبة' : 'Percentage'}</th>
+            </tr></thead><tbody>`;
+    for (let i = 0; i < 5; i++) {
+        const percentage = Math.round((sectionScores[i] / sectionTotals[i]) * 100);
+        const barColor = percentage >= 75 ? '#10b981' : percentage >= 50 ? '#f59e0b' : '#ef4444';
+        const rowBg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
+        answersHTML += `<tr style="background: ${rowBg};">
+            <td style="padding: 10px; border: 1px solid #e5e7eb; font-weight: 600;">${currentSectionNames[i]}</td>
+            <td style="padding: 10px; border: 1px solid #e5e7eb; text-align: center; font-weight: bold; color: #059669;">${sectionScores[i]} / ${sectionTotals[i]}</td>
+            <td style="padding: 10px; border: 1px solid #e5e7eb;">
+                <div style="background: #e5e7eb; border-radius: 10px; overflow: hidden; height: 20px; position: relative;">
+                    <div style="background: ${barColor}; width: ${percentage}%; height: 100%;"></div>
+                    <span style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 11px; font-weight: bold; color: #1f2937;">${percentage}%</span>
+                </div>
+            </td>
+        </tr>`;
+    }
+    answersHTML += `</tbody></table>
+        <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); padding: 15px; border-radius: 0 0 10px 10px; border-top: 2px solid #f59e0b;">
+            <p style="margin: 0; color: #78350f; text-align: center; font-size: 13px;">🌀 <strong>${currentLang === 'ar' ? 'ملاحظة:' : 'Note:'}</strong> ${currentLang === 'ar' ? 'تم إرسال هذا التقرير تلقائياً من منصة 4U التعليمية | Mr. Mohammed Hesham' : 'This report was automatically sent from 4U Educational Platform | Mr. Mohammed Hesham'}</p>
+        </div></div>`;
+    const templateParams = {
+        to_email: "mohammedhesham872@gmail.com",
+        student_name: name,
+        student_class: studentClass,
+        exam_date: date,
+        total_score: score,
+        success_rate: successRate,
+        grade: badge,
+        answers_table: answersHTML
+    };
+    emailjs.send("service_w15m64i", "template_5b0u2tq", templateParams)
+        .then(() => {
+            status.textContent = currentLang === 'ar' ? '✅ تم إرسال النتائج بنجاح!' : '✅ Results sent successfully!';
+            status.style.color = '#059669';
+            btn.textContent = currentLang === 'ar' ? '✓ تم الإرسال' : '✓ Sent';
+        })
+        .catch(err => {
+            status.textContent = currentLang === 'ar' ? '❌ فشل الإرسال' : '❌ Failed to send';
+            status.style.color = '#dc2626';
+            btn.disabled = false;
+            btn.textContent = currentLang === 'ar' ? '📧 إعادة المحاولة' : '📧 Retry Send';
+            console.error('EmailJS Error:', err);
+        });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    prepareShuffledExam();
+    renderExam();
+    startTimer();
+    console.log('🔀 تم خلط الأسئلة والخيارات عشوائياً!');
+});
+</script>
+</body>
+</html>
